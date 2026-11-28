@@ -2,46 +2,91 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CarePoint Hospital | Quality Healthcare</title>
-<meta name="description" content="CarePoint Hospital - Doctors, medical facilities, hospital rate list and registration information.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CarePoint Hospital | Complete Hospital Demo</title>
+<meta name="description" content="CarePoint Hospital demo website featuring doctors, staff, services, rates, beds and registration information.">
+<meta name="robots" content="index,follow">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;color:#183047;background:#f5f9fc;line-height:1.6}
-header{background:#fff;padding:16px 7%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;box-shadow:0 2px 12px #0001}
-.logo{font-size:25px;font-weight:bold;color:#087f91}
-.logo span{color:#173b57}
-nav a{color:#244357;text-decoration:none;margin:8px;font-size:14px}
-.hero{padding:75px 8%;background:linear-gradient(120deg,#e4f7f8,#edf3ff);display:flex;align-items:center;gap:35px;flex-wrap:wrap}
-.hero div{flex:1;min-width:270px}
-.hero h1{font-size:42px;line-height:1.2;color:#123b58;margin-bottom:18px}
-.hero p{color:#536b7d;margin-bottom:25px}
-.btn{display:inline-block;background:#078b99;color:white;padding:12px 22px;border-radius:7px;text-decoration:none;margin:5px}
-.hero img{width:100%;max-width:470px;border-radius:16px;object-fit:cover}
-section{padding:55px 8%}
-.heading{text-align:center;margin-bottom:30px}
-.heading h2{color:#123b58;font-size:29px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
-.card{background:white;padding:24px;border-radius:12px;box-shadow:0 3px 15px #123b5810}
-.card h3{color:#087f91;margin-bottom:10px}
-.card p{font-size:14px;color:#617486}
-.rate{width:100%;border-collapse:collapse;background:white}
-.rate th,.rate td{padding:13px;border:1px solid #e1e9ef;text-align:left}
-.rate th{background:#e8f5f7}
-.note{font-size:13px;color:#71808d;margin-top:12px}
-footer{background:#12354e;color:white;padding:30px 8%;text-align:center}
-footer p{font-size:14px;margin:7px}
-@media(max-width:650px){.hero h1{font-size:32px}nav{margin-top:10px}nav a{margin:5px}}
+:root{--primary:#087f91;--dark:#123b58;--light:#eaf7f8;--bg:#f5f9fc}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#24394b;line-height:1.6}
+button,input,select{font:inherit}
+button{cursor:pointer}
+header{background:white;padding:15px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;box-shadow:0 2px 12px #0001;position:sticky;top:0;z-index:5}
+.logo{font-size:25px;font-weight:bold;color:var(--primary)}
+.logo span{color:var(--dark)}
+nav{display:flex;gap:16px;flex-wrap:wrap}
+nav a{font-size:14px;color:#29465b;text-decoration:none;font-weight:600}
+nav a:hover{color:var(--primary)}
+.hero{padding:65px 7%;background:linear-gradient(120deg,var(--light),#edf2ff);display:grid;grid-template-columns:1fr 1fr;gap:35px;align-items:center}
+.hero h1{font-size:48px;line-height:1.12;color:var(--dark);margin:10px 0}
+.hero p{font-size:18px;color:#586d7c}
+.hero img{width:100%;height:340px;object-fit:cover;border-radius:18px}
+.btn{display:inline-block;border:0;background:var(--primary);color:white;padding:12px 20px;border-radius:7px;text-decoration:none;margin:5px 4px 5px 0}
+.btn.secondary{background:var(--dark)}
+.btn.outline{background:white;color:var(--primary);border:1px solid var(--primary)}
+.demo{display:inline-block;background:#fff0cf;color:#805600;border-radius:30px;padding:5px 12px;font-size:12px;font-weight:bold}
+section{padding:48px 7%}
+.heading{text-align:center;margin-bottom:28px}
+.heading h2{font-size:30px;color:var(--dark);margin:0}
+.heading p{color:#738392}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.card{background:white;border-radius:13px;padding:21px;box-shadow:0 3px 18px #163b5810}
+.card h3{color:var(--primary);margin:8px 0}
+.card p{font-size:14px;color:#607385}
+.card img{width:100%;height:175px;object-fit:cover;border-radius:9px}
+.icon{font-size:29px}
+table{width:100%;border-collapse:collapse;background:white}
+th,td{padding:12px;text-align:left;border:1px solid #e2e9ee}
+th{background:var(--light);color:var(--dark)}
+.tablewrap{overflow-x:auto;border-radius:10px}
+.notice{padding:13px;background:#fff3d9;border-left:4px solid #d49a21;border-radius:5px;font-size:13px;margin:15px 0}
+.green{color:#16804b;font-weight:bold}
+.red{color:#b34b42;font-weight:bold}
+input,select{padding:10px;border:1px solid #ccd8df;border-radius:6px;width:100%;margin:5px 0 12px}
+label{font-size:13px;font-weight:bold}
+.admin{background:#eaf0f6}
+.adminbox{max-width:950px;margin:auto}
+.adminbox form{background:white;padding:20px;border-radius:12px;margin:15px 0}
+.adminbox h3{color:var(--dark)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.gallery img{width:100%;height:160px;object-fit:cover;border-radius:10px}
+footer{background:var(--dark);color:white;padding:35px 7%;text-align:center}
+footer a{color:white}
+#adminPanel{display:none}
+#qr{display:flex;justify-content:center;padding:20px;background:white}
+.small{font-size:12px;color:#758493}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+hr{border:0;border-top:1px solid #e4ebef;margin:20px 0}
+@media(max-width:700px){
+ header{position:relative}
+ .hero{grid-template-columns:1fr;padding:40px 6%}
+ .hero h1{font-size:37px}
+ .hero img{height:240px}
+ section{padding:38px 5%}
+ nav{gap:11px}
+ nav a{font-size:12px}
+}
+@media print{
+ header,footer,.admin,.no-print,.btn{display:none!important}
+ body{background:white}
+ section{padding:15px}
+}
 </style>
 </head>
 <body>
+
 <header>
-<div class="logo">✚ CarePoint <span>Hospital</span></div>
+<div class="logo">✚ <span id="siteName">CarePoint</span> Hospital</div>
 <nav>
 <a href="#home">Home</a>
+<a href="#about">About</a>
 <a href="#services">Facilities</a>
 <a href="#doctors">Doctors</a>
+<a href="#staff">Staff</a>
 <a href="#rates">Rate List</a>
+<a href="#beds">Beds</a>
+<a href="#registration">Registration</a>
 <a href="#contact">Contact</a>
 </nav>
 </header>
@@ -49,70 +94,313 @@ footer p{font-size:14px;margin:7px}
 <main>
 <div class="hero" id="home">
 <div>
+<span class="demo">DEMO HOSPITAL WEBSITE</span>
 <h1>Your Health.<br>Our Priority.</h1>
-<p>Compassionate care, trusted medical professionals and quality healthcare facilities for you and your family.</p>
+<p id="tagline">Compassionate care, trusted professionals and quality healthcare for you and your family.</p>
 <a class="btn" href="#doctors">Meet Our Doctors</a>
-<a class="btn" href="#rates">View Rate List</a>
+<a class="btn secondary" href="#rates">View Rate List</a>
+<p class="small">Emergency Contact: <b id="emergency">+91 90000 00000 (Demo)</b></p>
 </div>
-<img src="https://images.unsplash.com/photo-1586773860418-d37222d8fce3?w=900" alt="Hospital building">
+<img id="heroImage" src="https://images.unsplash.com/photo-1586773860418-d37222d8fce3?w=1000" alt="Demo hospital building">
 </div>
 
-<section id="services">
-<div class="heading"><h2>Hospital Facilities</h2><p>Healthcare facilities and services</p></div>
+<section id="about">
+<div class="heading"><h2>About Our Hospital</h2><p>Welcome to CarePoint Hospital</p></div>
+<div class="card">
+<p id="aboutText">CarePoint Hospital is a demonstration healthcare facility website. This sample shows how a hospital can present its services, doctors, facilities and patient information online.</p>
 <div class="cards">
-<div class="card"><h3>🏥 General Ward</h3><p>Information about general ward facilities.</p></div>
-<div class="card"><h3>🛏️ ICU</h3><p>Information about intensive care facilities.</p></div>
-<div class="card"><h3>🚑 Emergency</h3><p>Emergency service information.</p></div>
-<div class="card"><h3>🧪 Laboratory</h3><p>Diagnostic and laboratory services.</p></div>
+<div><h3>Our Mission</h3><p>To demonstrate a patient-friendly hospital information experience.</p></div>
+<div><h3>Our Vision</h3><p>To make healthcare information easy to access and understand.</p></div>
+<div><h3>Our Values</h3><p>Care, trust, transparency and respect.</p></div>
 </div>
+</div>
+</section>
+
+<section id="services">
+<div class="heading"><h2>Hospital Facilities & Services</h2><p>Explore our sample facilities</p></div>
+<div class="cards" id="servicesList"></div>
 </section>
 
 <section id="doctors">
-<div class="heading"><h2>Our Doctors & Staff</h2><p>Meet our medical team</p></div>
-<div class="cards">
-<div class="card"><h3>Doctor Profile 1</h3><p>Name, qualification, registration number and OPD timings will appear here.</p></div>
-<div class="card"><h3>Doctor Profile 2</h3><p>Name, qualification, registration number and OPD timings will appear here.</p></div>
-</div>
+<div class="heading"><h2>Our Doctors</h2><p>Meet our demonstration medical team</p></div>
+<div class="notice">Demo profiles only. Names, photographs, qualifications and registration details are fictional examples and are not real medical professionals.</div>
+<div class="cards" id="doctorsList"></div>
+</section>
+
+<section id="staff">
+<div class="heading"><h2>Nursing & Support Staff</h2><p>Sample staff information</p></div>
+<div class="cards" id="staffList"></div>
 </section>
 
 <section id="rates">
-<div class="heading"><h2>Hospital Rate List</h2><p>Illustrative sample prices – replace with verified hospital rates</p></div>
-<table class="rate">
-<tr><th>Service</th><th>Charges</th></tr>
-<tr><td>OPD Consultation</td><td>₹300</td></tr>
-<tr><td>General Ward (per day)</td><td>₹800</td></tr>
-<tr><td>Private Room (per day)</td><td>₹2,000</td></tr>
-<tr><td>X-Ray</td><td>₹500</td></tr>
-<tr><td>Ultrasound</td><td>₹1,000</td></tr>
-</table>
-<p class="note">These are demonstration prices only and must not be treated as actual hospital charges.</p>
-<p style="margin-top:18px"><a class="btn" href="mailto:info@example.com?subject=Request%20for%20Rate%20List">Request Rate List PDF</a></p>
+<div class="heading"><h2>Hospital Rate List</h2><p>Illustrative prices for demonstration only</p></div>
+<div class="notice">All prices below are fictional sample rates. They are not actual hospital charges.</div>
+<div class="tablewrap">
+<table><thead><tr><th>Service</th><th>Charges (INR)</th><th>Unit</th></tr></thead>
+<tbody id="ratesList"></tbody></table>
+</div>
+<button class="btn" onclick="downloadRates()">Download Rate List PDF</button>
+<button class="btn secondary" onclick="window.print()">Print / Save as PDF</button>
+</section>
+
+<section id="beds">
+<div class="heading"><h2>Bed Availability & Facilities</h2><p>Sample capacity dashboard</p></div>
+<div class="notice">Demo availability only. This is not a live hospital bed booking system.</div>
+<div class="cards" id="bedsList"></div>
 </section>
 
 <section id="registration">
-<div class="heading"><h2>Hospital Registration Details</h2></div>
+<div class="heading"><h2>Hospital Registration Details</h2><p>Registration and compliance information</p></div>
+<div class="notice">The following details are fictional placeholders. No real registration or licence is claimed.</div>
 <div class="card">
-<p><b>Registration Number:</b> To be updated</p>
-<p><b>Registration Authority:</b> To be updated</p>
-<p><b>Registration Validity:</b> To be updated</p>
-<p class="note">Only verified registration details and certificates should be published.</p>
+<p><b>Hospital Name:</b> <span id="regName">CarePoint Hospital (Demo)</span></p>
+<p><b>Registration Number:</b> <span id="regNo">DEMO-NOT-VALID</span></p>
+<p><b>Registration Authority:</b> <span id="regAuthority">Sample Authority – Demo</span></p>
+<p><b>Validity:</b> <span id="regValidity">Not applicable – Demo</span></p>
+<p><b>Certificate:</b> <span id="certificate">Sample only – no valid certificate uploaded</span></p>
+</div>
+</section>
+
+<section id="gallery">
+<div class="heading"><h2>Hospital Photo Gallery</h2><p>Sample photographs</p></div>
+<div class="gallery" id="galleryList">
+<img src="https://images.unsplash.com/photo-1586773860418-d37222d8fce3?w=600" alt="Hospital">
+<img src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=600" alt="Hospital interior">
+<img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=600" alt="Medical care">
+</div>
+</section>
+
+<section id="qrSection">
+<div class="heading"><h2>Scan Our Hospital QR Code</h2><p>Scan to open this demo website</p></div>
+<div class="card" style="text-align:center">
+<div id="qr"></div>
+<p class="small">This QR code points to the current website address. When hosted, generate or refresh it using the website URL.</p>
+<button class="btn" onclick="makeQR()">Refresh QR Code</button>
 </div>
 </section>
 
 <section id="contact">
-<div class="heading"><h2>Contact Us</h2></div>
+<div class="heading"><h2>Contact & Location</h2><p>Get in touch with our sample hospital</p></div>
 <div class="card">
-<p><b>Address:</b> Hospital address to be updated</p>
-<p><b>Phone:</b> Hospital contact number to be updated</p>
-<p><b>Emergency:</b> Verified emergency contact to be updated</p>
+<p><b>Address:</b> <span id="address">Demo Address, Aligarh, Uttar Pradesh, India</span></p>
+<p><b>Phone:</b> <span id="phone">+91 90000 00000 (Demo)</span></p>
+<p><b>Email:</b> <span id="email">demo@example.com</span></p>
+<p><b>Opening Hours:</b> <span id="hours">Monday – Saturday, 9 AM – 5 PM (Demo)</span></p>
+<a class="btn" id="mapLink" href="https://maps.google.com/" target="_blank">View Map</a>
+</div>
+</section>
+
+<section class="admin" id="adminPanel">
+<div class="adminbox">
+<div class="heading"><span class="demo">LOCAL DEMO ADMIN</span><h2>Hospital Admin Panel</h2><p>Customize the sample website on this browser</p></div>
+<div class="notice">This demonstration panel saves changes only in this browser using local storage. It is not a secure online login or shared database. Do not enter real patient or confidential information.</div>
+<form onsubmit="saveHospital(event)">
+<h3>Hospital Profile & Design</h3>
+<label>Hospital Name</label><input id="aName" value="CarePoint">
+<label>Tagline</label><input id="aTagline">
+<label>Hospital About Text</label><input id="aAbout">
+<label>Phone</label><input id="aPhone">
+<label>Emergency Contact</label><input id="aEmergency">
+<label>Email</label><input id="aEmail">
+<label>Address</label><input id="aAddress">
+<label>Opening Hours</label><input id="aHours">
+<label>Background Colour</label><input id="aBg" type="color" value="#f5f9fc">
+<label>Primary Colour</label><input id="aPrimary" type="color" value="#087f91">
+<label>Upload Hospital Main Photo</label><input id="aHero" type="file" accept="image/*">
+<label>Upload Hospital Logo (optional)</label><input id="aLogo" type="file" accept="image/*">
+<button class="btn">Save Profile & Design</button>
+</form>
+
+<form onsubmit="addDoctor(event)">
+<h3>Add Doctor</h3>
+<label>Doctor Name (Demo)</label><input id="dName" required>
+<label>Speciality</label><input id="dSpeciality" required>
+<label>Qualification (fictional sample)</label><input id="dQualification" required>
+<label>Demo Registration Reference</label><input id="dReg" value="DEMO ONLY">
+<label>OPD Timings</label><input id="dTiming" required>
+<label>Photo</label><input id="dPhoto" type="file" accept="image/*">
+<button class="btn">Add Doctor</button>
+</form>
+
+<form onsubmit="addRate(event)">
+<h3>Add Rate List Item</h3>
+<label>Service Name</label><input id="rName" required>
+<label>Price (INR)</label><input id="rPrice" type="number" required>
+<label>Unit</label><input id="rUnit" value="Per service">
+<button class="btn">Add Rate</button>
+</form>
+
+<form onsubmit="addBed(event)">
+<h3>Update Bed Information</h3>
+<label>Ward / Facility Name</label><input id="bName" required>
+<label>Total Beds</label><input id="bTotal" type="number" required>
+<label>Available Beds</label><input id="bAvailable" type="number" required>
+<button class="btn">Add / Update Bed Category</button>
+</form>
+
+<form onsubmit="addFacility(event)">
+<h3>Add Facility</h3>
+<label>Facility Name</label><input id="fName" required>
+<label>Description</label><input id="fDescription" required>
+<button class="btn">Add Facility</button>
+</form>
+
+<form onsubmit="addStaff(event)">
+<h3>Add Staff Member</h3>
+<label>Name</label><input id="sName" required>
+<label>Role</label><input id="sRole" required>
+<button class="btn">Add Staff</button>
+</form>
+
+<form onsubmit="saveRegistration(event)">
+<h3>Registration Demo Information</h3>
+<label>Registration Number</label><input id="aRegNo">
+<label>Registration Authority</label><input id="aRegAuthority">
+<label>Validity</label><input id="aRegValidity">
+<label>Certificate / Document Description</label><input id="aCertificate">
+<button class="btn">Save Registration Details</button>
+</form>
+
+<form onsubmit="uploadGallery(event)">
+<h3>Upload Gallery Photo</h3>
+<label>Select Image</label><input id="gPhoto" type="file" accept="image/*" required>
+<button class="btn">Upload Photo</button>
+</form>
+<button class="btn secondary" onclick="resetDemo()">Reset Demo Data</button>
 </div>
 </section>
 </main>
 
 <footer>
-<p><b>CarePoint Hospital</b></p>
-<p>Quality Healthcare | Compassionate Service</p>
-<p>© 2026 CarePoint Hospital. All rights reserved.</p>
+<h2>✚ CarePoint Hospital</h2>
+<p>Healthcare Website Demonstration</p>
+<p>All names, charges, doctors, registration and availability information are fictional demo content.</p>
+<p>© 2026 CarePoint Hospital Demo</p>
+<a href="#home">Back to Top</a>
 </footer>
+
+<div class="no-print" style="position:fixed;bottom:14px;right:14px;z-index:8">
+<button class="btn secondary" onclick="adminAccess()">⚙ Admin Demo</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const original={
+doctors:[
+{name:"Dr. Aarav Mehta",speciality:"General Medicine",qualification:"MBBS, MD (Sample)",reg:"DEMO ONLY",timing:"Mon–Sat, 10 AM–1 PM",photo:"https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=500"},
+{name:"Dr. Ananya Sharma",speciality:"Obstetrics & Gynaecology",qualification:"MBBS, MS (Sample)",reg:"DEMO ONLY",timing:"Mon–Fri, 11 AM–2 PM",photo:"https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=500"},
+{name:"Dr. Kabir Verma",speciality:"Paediatrics",qualification:"MBBS, MD (Sample)",reg:"DEMO ONLY",timing:"Tue–Sat, 4 PM–7 PM",photo:"https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=500"},
+{name:"Dr. Meera Kapoor",speciality:"Radiology",qualification:"MBBS, MD (Sample)",reg:"DEMO ONLY",timing:"Mon–Sat, 9 AM–12 PM",photo:"https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=500"}
+],
+staff:[
+{name:"Nisha Verma",role:"Nursing Supervisor – Demo"},
+{name:"Rahul Singh",role:"Laboratory Technician – Demo"},
+{name:"Pooja Khan",role:"Reception Coordinator – Demo"}
+],
+rates:[
+{name:"General Consultation",price:300,unit:"Per visit"},
+{name:"Specialist Consultation",price:500,unit:"Per visit"},
+{name:"General Ward",price:800,unit:"Per day"},
+{name:"Private Room",price:2000,unit:"Per day"},
+{name:"ICU Bed",price:4500,unit:"Per day"},
+{name:"X-Ray",price:500,unit:"Per test"},
+{name:"Ultrasound",price:1000,unit:"Per test"},
+{name:"CBC Blood Test",price:350,unit:"Per test"}
+],
+beds:[
+{name:"General Ward",total:30,available:12},
+{name:"ICU",total:10,available:4},
+{name:"Private Rooms",total:8,available:3},
+{name:"Emergency",total:5,available:2}
+],
+services:[
+{name:"Emergency Care",description:"Sample emergency care service information."},
+{name:"Intensive Care Unit",description:"Sample ICU facility information."},
+{name:"Diagnostic Laboratory",description:"Sample laboratory and testing information."},
+{name:"Radiology & Imaging",description:"Sample imaging service information."},
+{name:"General Ward",description:"Sample general ward facility information."},
+{name:"Pharmacy",description:"Sample pharmacy service information."}
+],
+profile:{name:"CarePoint",tagline:"Compassionate care, trusted professionals and quality healthcare for you and your family.",about:"CarePoint Hospital is a demonstration healthcare facility website. This sample shows how a hospital can present its services, doctors, facilities and patient information online.",phone:"+91 90000 00000 (Demo)",emergency:"+91 90000 00000 (Demo)",email:"demo@example.com",address:"Demo Address, Aligarh, Uttar Pradesh, India",hours:"Monday – Saturday, 9 AM – 5 PM (Demo)",bg:"#f5f9fc",primary:"#087f91",hero:"",logo:""},
+registration:{number:"DEMO-NOT-VALID",authority:"Sample Authority – Demo",validity:"Not applicable – Demo",certificate:"Sample only – no valid certificate uploaded"},
+gallery:[]
+};
+let data;
+function loadData(){
+try{data=JSON.parse(localStorage.getItem("carepointDemo"))||structuredClone(original)}catch(e){data=JSON.parse(JSON.stringify(original))}
+}
+function saveData(){localStorage.setItem("carepointDemo",JSON.stringify(data));}
+function el(id){return document.getElementById(id)}
+function safe(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function render(){
+let p=data.profile;
+el("siteName").textContent=p.name;
+el("tagline").textContent=p.tagline;
+el("aboutText").textContent=p.about;
+el("phone").textContent=p.phone;el("emergency").textContent=p.emergency;
+el("email").textContent=p.email;el("address").textContent=p.address;el("hours").textContent=p.hours;
+el("heroImage").src=p.hero||"https://images.unsplash.com/photo-1586773860418-d37222d8fce3?w=1000";
+el("regName").textContent=p.name+" Hospital (Demo)";
+el("regNo").textContent=data.registration.number;
+el("regAuthority").textContent=data.registration.authority;
+el("regValidity").textContent=data.registration.validity;
+el("certificate").textContent=data.registration.certificate;
+document.documentElement.style.setProperty("--bg",p.bg);
+document.documentElement.style.setProperty("--primary",p.primary);
+document.body.style.background=p.bg;
+el("doctorsList").innerHTML=data.doctors.map(d=>`<div class="card"><img src="${safe(d.photo)}" alt="Fictional demo profile"><h3>${safe(d.name)}</h3><p><b>${safe(d.speciality)}</b></p><p>${safe(d.qualification)}</p><p>Registration: ${safe(d.reg)}</p><p>OPD: ${safe(d.timing)}</p><span class="demo">FICTIONAL DEMO PROFILE</span></div>`).join("");
+el("staffList").innerHTML=data.staff.map(s=>`<div class="card"><h3>${safe(s.name)}</h3><p>${safe(s.role)}</p><span class="demo">DEMO STAFF</span></div>`).join("");
+el("ratesList").innerHTML=data.rates.map(r=>`<tr><td>${safe(r.name)}</td><td>₹${Number(r.price).toLocaleString("en-IN")}</td><td>${safe(r.unit)}</td></tr>`).join("");
+el("bedsList").innerHTML=data.beds.map(b=>`<div class="card"><h3>${safe(b.name)}</h3><p>Total capacity: <b>${b.total}</b></p><p>Available (sample): <b class="green">${b.available}</b></p><p>Occupied (sample): ${Math.max(0,b.total-b.available)}</p></div>`).join("");
+el("servicesList").innerHTML=data.services.map(s=>`<div class="card"><div class="icon">✚</div><h3>${safe(s.name)}</h3><p>${safe(s.description)}</p></div>`).join("");
+el("galleryList").innerHTML=data.gallery.map(src=>`<img src="${safe(src)}" alt="Uploaded demo gallery image">`).join("")+`<img src="https://images.unsplash.com/photo-1586773860418-d37222d8fce3?w=600" alt="Sample hospital">`;
+el("mapLink").href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p.address);
+makeQR();
+}
+function adminAccess(){
+if(el("adminPanel").style.display==="block"){el("adminPanel").style.display="none";return}
+let pass=prompt("Demo Admin Password: enter demo123");
+if(pass==="demo123"){el("adminPanel").style.display="block";el("adminPanel").scrollIntoView({behavior:"smooth"});fillAdmin()}
+else if(pass!==null)alert("Incorrect demo password.");
+}
+function fillAdmin(){
+let p=data.profile;
+el("aName").value=p.name;el("aTagline").value=p.tagline;el("aAbout").value=p.about;
+el("aPhone").value=p.phone;el("aEmergency").value=p.emergency;el("aEmail").value=p.email;
+el("aAddress").value=p.address;el("aHours").value=p.hours;el("aBg").value=p.bg;el("aPrimary").value=p.primary;
+el("aRegNo").value=data.registration.number;el("aRegAuthority").value=data.registration.authority;
+el("aRegValidity").value=data.registration.validity;el("aCertificate").value=data.registration.certificate;
+}
+function readImage(file){return new Promise((resolve,reject)=>{if(!file){resolve("");return}let r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)})}
+async function saveHospital(e){
+e.preventDefault();let p=data.profile;
+p.name=el("aName").value;p.tagline=el("aTagline").value;p.about=el("aAbout").value;
+p.phone=el("aPhone").value;p.emergency=el("aEmergency").value;p.email=el("aEmail").value;
+p.address=el("aAddress").value;p.hours=el("aHours").value;p.bg=el("aBg").value;p.primary=el("aPrimary").value;
+let hero=el("aHero").files[0],logo=el("aLogo").files[0];
+if(hero)p.hero=await readImage(hero);if(logo)p.logo=await readImage(logo);
+saveData();render();alert("Profile and design saved in this browser.");
+}
+function addDoctor(e){
+e.preventDefault();let file=el("dPhoto").files[0];
+let d={name:el("dName").value,speciality:el("dSpeciality").value,qualification:el("dQualification").value,reg:el("dReg").value,timing:el("dTiming").value,photo:"https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500"};
+if(file)readImage(file).then(src=>{d.photo=src;data.doctors.push(d);saveData();render();e.target.reset();alert("Demo doctor added.")});
+else{data.doctors.push(d);saveData();render();e.target.reset();alert("Demo doctor added.");}
+}
+function addRate(e){e.preventDefault();data.rates.push({name:el("rName").value,price:Number(el("rPrice").value),unit:el("rUnit").value});saveData();render();e.target.reset();alert("Rate added.");}
+function addBed(e){e.preventDefault();let b={name:el("bName").value,total:Number(el("bTotal").value),available:Number(el("bAvailable").value)};if(b.available>b.total||b.available<0){alert("Available beds cannot exceed total beds.");return}data.beds.push(b);saveData();render();e.target.reset();alert("Bed category added.");}
+function addFacility(e){e.preventDefault();data.services.push({name:el("fName").value,description:el("fDescription").value});saveData();render();e.target.reset();alert("Facility added.");}
+function addStaff(e){e.preventDefault();data.staff.push({name:el("sName").value,role:el("sRole").value});saveData();render();e.target.reset();alert("Staff member added.");}
+function saveRegistration(e){e.preventDefault();data.registration={number:el("aRegNo").value,authority:el("aRegAuthority").value,validity:el("aRegValidity").value,certificate:el("aCertificate").value};saveData();render();alert("Demo registration details saved.");}
+async function uploadGallery(e){e.preventDefault();let src=await readImage(el("gPhoto").files[0]);if(src){data.gallery.push(src);saveData();render();e.target.reset();alert("Photo uploaded in this browser.");}}
+function downloadRates(){window.print()}
+function makeQR(){
+let box=el("qr");box.innerHTML="";
+if(typeof QRCode==="undefined"){box.textContent="QR library unavailable. Please connect to the internet and refresh.";return}
+new QRCode(box,{text:location.href.split("#")[0],width:180,height:180});
+}
+function resetDemo(){if(confirm("Reset all local demo changes?")){localStorage.removeItem("carepointDemo");location.reload()}}
+loadData();render();
+</script>
 </body>
 </html>
