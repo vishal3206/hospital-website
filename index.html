@@ -179,6 +179,44 @@ hr{border:0;border-top:1px solid #e4ebef;margin:20px 0}
 </div>
 </section>
 
+ <section id="medicines">
+<div class="heading">
+<h2>💊 Pharmacy & Medicine Inventory</h2>
+<p>Hospital Medicine Stock – Demo Information</p>
+</div>
+
+<div class="notice">
+DEMO DATA ONLY: All medicines, batch numbers, dates and prices are illustrative.
+</div>
+
+<input id="medicineSearch" placeholder="Search medicine name, batch or company..." oninput="renderMedicines()">
+
+<div class="cards">
+<div class="card"><h3>Total Medicines</h3><h2 id="medicineTotal">150</h2></div>
+<div class="card"><h3>Low Stock</h3><h2 id="medicineLow">0</h2></div>
+<div class="card"><h3>Expired</h3><h2 id="medicineExpired">0</h2></div>
+<div class="card"><h3>Expiring Soon</h3><h2 id="medicineSoon">0</h2></div>
+</div>
+
+<div class="tablewrap" style="margin-top:20px">
+<table>
+<thead>
+<tr>
+<th>Medicine Name</th>
+<th>Company</th>
+<th>Batch No.</th>
+<th>Mfg. Date</th>
+<th>Expiry Date</th>
+<th>Purchase Rate</th>
+<th>Selling Rate</th>
+<th>Stock</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody id="medicineRows"></tbody>
+</table>
+</div>
+</section>
 <section id="contact">
 <div class="heading"><h2>Contact & Location</h2><p>Get in touch with our sample hospital</p></div>
 <div class="card">
