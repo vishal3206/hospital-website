@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -302,9 +302,10 @@ hr{border:0;border-top:1px solid #e4ebef;margin:20px 0}
 <tbody id="medicineRows"></tbody>
 </table>
 </div>
+<button type="button" class="btn" onclick="showAddMedicine()">＋ Add New Medicine</button>
 </div>
 
-<form onsubmit="saveMedicine(event)">
+<form id="medicineForm" onsubmit="saveMedicine(event)" style="display:none">
 <h3>💊 Medicine Inventory Management</h3>
 
 <label>Medicine Name</label>
@@ -317,10 +318,10 @@ hr{border:0;border-top:1px solid #e4ebef;margin:20px 0}
 <input id="mBatch" required>
 
 <label>Manufacturing Date</label>
-<input id="mMfg" type="date" required>
+<input id="mMfg" type="month" required>
 
 <label>Expiry Date</label>
-<input id="mExpiry" type="date" required>
+<input id="mExpiry" type="month" required>
 
 <label>Purchase Rate (INR)</label>
 <input id="mPurchase" type="number" min="0" step="0.01" required>
@@ -333,8 +334,8 @@ hr{border:0;border-top:1px solid #e4ebef;margin:20px 0}
 
 <input id="mEditId" type="hidden">
 
-<button class="btn">Save / Update Medicine</button>
-<button type="button" class="btn secondary" onclick="clearMedicineForm()">Clear Form</button>
+<button class="btn" id="medicineSaveButton">Save Medicine</button>
+<button type="button" class="btn secondary" onclick="clearMedicineForm()">Cancel</button>
 </form>
  
 <button class="btn secondary" onclick="resetDemo()">Reset Demo Data</button>
@@ -508,6 +509,14 @@ const medicineNames = [
 ];
 
 let medicines = JSON.parse(localStorage.getItem("hospitalMedicines") || "null");
+function normalizeMedicineDates(){
+ if(!Array.isArray(medicines)) medicines=[];
+ medicines.forEach(m=>{
+  if(m.mfg) m.mfg=String(m.mfg).slice(0,7);
+  if(m.expiry) m.expiry=String(m.expiry).slice(0,7);
+ });
+}
+if(medicines) normalizeMedicineDates();
 
 if(!medicines){
  medicines = medicineNames.map((name,i)=>{
@@ -515,7 +524,7 @@ if(!medicines){
   let year=2025+Math.floor(i/48);
   let mfg=new Date(year,month,1);
   let expiry=new Date(year+2,month,1);
-  const date=d=>d.toISOString().slice(0,10);
+  const date=d=>d.toISOString().slice(0,7);
   let rate=20+(i*17)%480;
   return {
    id:i+1,
@@ -539,12 +548,31 @@ function saveMedicines(){
 function medicineStatus(m){
  const today=new Date();
  today.setHours(0,0,0,0);
- const exp=new Date(m.expiry+"T00:00:00");
+ const exp=new Date(String(m.expiry).slice(0,7)+"-01T00:00:00");
+ exp.setMonth(exp.getMonth()+1);
+ exp.setDate(0);
+ exp.setHours(23,59,59,999);
  const days=Math.ceil((exp-today)/86400000);
  if(days<0)return "EXPIRED";
  if(days<=90)return "EXPIRING SOON";
  if(m.stock<=10)return "LOW STOCK";
  return "IN STOCK";
+}
+
+function formatMedicineMonth(value){
+ if(!value)return "";
+ const parts=String(value).slice(0,7).split("-");
+ if(parts.length!==2)return escapeMedicine(value);
+ const date=new Date(Number(parts[0]),Number(parts[1])-1,1);
+ return date.toLocaleDateString("en-IN",{month:"short",year:"numeric"});
+}
+
+function formatMedicineMonth(value){
+ if(!value)return "";
+ const parts=String(value).slice(0,7).split("-");
+ if(parts.length!==2)return escapeMedicine(value);
+ const date=new Date(Number(parts[0]),Number(parts[1])-1,1);
+ return date.toLocaleDateString("en-IN",{month:"short",year:"numeric"});
 }
 
 function renderMedicines(){
@@ -570,14 +598,14 @@ function renderMedicines(){
     <td>${escapeMedicine(m.name)}</td>
     <td>${escapeMedicine(m.company)}</td>
     <td>${escapeMedicine(m.batch)}</td>
-    <td>${escapeMedicine(m.mfg)}</td>
-    <td>${escapeMedicine(m.expiry)}</td>
+    <td>${formatMedicineMonth(m.mfg)}</td>
+    <td>${formatMedicineMonth(m.expiry)}</td>
     <td>₹${Number(m.purchase).toFixed(2)}</td>
     <td>₹${Number(m.selling).toFixed(2)}</td>
     <td>${Number(m.stock)}</td>
     <td style="color:${color};font-weight:bold">${status}</td>
-    <td><button class="btn" onclick="editMedicine(${Number(m.id)})">Edit</button>
-    <button class="btn secondary" onclick="deleteMedicine(${Number(m.id)})">Delete</button></td>
+    <td><button type="button" class="btn" title="Edit medicine" aria-label="Edit medicine" onclick="editMedicine(${Number(m.id)})">✏️</button>
+    <button type="button" class="btn secondary" title="Delete medicine" aria-label="Delete medicine" onclick="deleteMedicine(${Number(m.id)})">🗑️</button></td>
    </tr>`;
   }
  });
@@ -618,6 +646,14 @@ function saveMedicine(e){
  alert("Medicine saved successfully in this browser.");
 }
 
+function showAddMedicine(){
+ clearMedicineForm();
+ const form=document.getElementById("medicineForm");
+ form.style.display="block";
+ document.getElementById("medicineSaveButton").textContent="Add Medicine";
+ form.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
 function editMedicine(id){
  let m=medicines.find(x=>x.id===id);
  if(!m)return;
@@ -625,14 +661,16 @@ function editMedicine(id){
  document.getElementById("mName").value=m.name;
  document.getElementById("mCompany").value=m.company;
  document.getElementById("mBatch").value=m.batch;
- document.getElementById("mMfg").value=m.mfg;
- document.getElementById("mExpiry").value=m.expiry;
+ document.getElementById("mMfg").value=String(m.mfg||"").slice(0,7);
+ document.getElementById("mExpiry").value=String(m.expiry||"").slice(0,7);
  document.getElementById("mPurchase").value=m.purchase;
  document.getElementById("mSelling").value=m.selling;
  document.getElementById("mStock").value=m.stock;
  document.getElementById("adminPanel").style.display="block";
- document.getElementById("adminPanel").scrollIntoView({behavior:"smooth"});
- document.getElementById("mName").scrollIntoView({behavior:"smooth"});
+ const form=document.getElementById("medicineForm");
+ form.style.display="block";
+ document.getElementById("medicineSaveButton").textContent="Update Medicine";
+ form.scrollIntoView({behavior:"smooth",block:"start"});
 }
 
 function deleteMedicine(id){
@@ -645,8 +683,14 @@ function deleteMedicine(id){
 function clearMedicineForm(){
  document.getElementById("mEditId").value="";
  ["mName","mCompany","mBatch","mMfg","mExpiry","mPurchase","mSelling","mStock"].forEach(id=>document.getElementById(id).value="");
+ document.getElementById("medicineSaveButton").textContent="Add Medicine";
+ document.getElementById("medicineForm").style.display="none";
 }
 
+normalizeMedicineDates();
+saveMedicines();
+normalizeMedicineDates();
+saveMedicines();
 renderMedicines();
 
 loadData();render();
