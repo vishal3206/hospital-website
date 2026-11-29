@@ -695,7 +695,18 @@ function formatMedicineMonth(value){
  const date=new Date(Number(parts[0]),Number(parts[1])-1,1);
  return date.toLocaleDateString("en-IN",{month:"short",year:"numeric"});
 }
+function toggleMedicinePrices(){
+ const content=document.getElementById("publicMedicineContent");
+ const button=document.getElementById("medicineViewButton");
 
+ if(content.style.display==="none"){
+  content.style.display="block";
+  button.textContent="Hide Medicine Price List";
+ }else{
+  content.style.display="none";
+  button.textContent="View Medicine Price List";
+ }
+}
 function renderMedicines(){
  const customerQ=(document.getElementById("customerMedicineSearch")?.value||"").toLowerCase();
  const adminQ=(document.getElementById("medicineSearch")?.value||"").toLowerCase();
