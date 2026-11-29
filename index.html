@@ -473,6 +473,174 @@ if(typeof QRCode==="undefined"){box.textContent="QR library unavailable. Please 
 new QRCode(box,{text:location.href.split("#")[0],width:180,height:180});
 }
 function resetDemo(){if(confirm("Reset all local demo changes?")){localStorage.removeItem("carepointDemo");location.reload()}}
+
+const medicineNames = [
+"Paracetamol 500mg","Paracetamol 650mg","Ibuprofen 400mg","Diclofenac 50mg","Aceclofenac 100mg",
+"Amoxicillin 500mg","Amoxicillin 250mg","Azithromycin 500mg","Cefixime 200mg","Cefixime 100mg",
+"Cefuroxime 500mg","Cefpodoxime 200mg","Metronidazole 400mg","Ofloxacin 200mg","Ciprofloxacin 500mg",
+"Pantoprazole 40mg","Omeprazole 20mg","Rabeprazole 20mg","Esomeprazole 40mg","Domperidone 10mg",
+"Ondansetron 4mg","ORS Sachet","Zinc 20mg","Vitamin C 500mg","Vitamin D3",
+"Calcium 500mg","Iron Folic Acid","Multivitamin Tablets","Vitamin B Complex","Folic Acid 5mg",
+"Cetirizine 10mg","Levocetirizine 5mg","Loratadine 10mg","Montelukast 10mg","Fexofenadine 120mg",
+"Ambroxol 30mg","Bromhexine 8mg","Dextromethorphan Syrup","Salbutamol Inhaler","Budesonide Inhaler",
+"Metformin 500mg","Metformin 850mg","Glimepiride 1mg","Glimepiride 2mg","Sitagliptin 100mg",
+"Atorvastatin 10mg","Atorvastatin 20mg","Rosuvastatin 10mg","Amlodipine 5mg","Amlodipine 10mg",
+"Telmisartan 40mg","Telmisartan 20mg","Losartan 50mg","Olmesartan 20mg","Metoprolol 25mg",
+"Aspirin 75mg","Clopidogrel 75mg","Isosorbide Mononitrate","Furosemide 40mg","Spironolactone 25mg",
+"Levothyroxine 25mcg","Levothyroxine 50mcg","Levothyroxine 100mcg","Carbimazole 5mg","Propylthiouracil",
+"Calamine Lotion","Clotrimazole Cream","Clotrimazole Dusting Powder","Miconazole Cream","Terbinafine Cream",
+"Fluconazole 150mg","Ketoconazole Shampoo","Permethrin Lotion","Mupirocin Ointment","Silver Sulfadiazine Cream",
+"Betadine Solution","Chlorhexidine Solution","Hydrogen Peroxide","Normal Saline 500ml","Normal Saline 1L",
+"Ringer Lactate 500ml","Dextrose 5% 500ml","Dextrose 10% 500ml","DNS 500ml","Dextrose Normal Saline",
+"Paracetamol Injection","Diclofenac Injection","Ondansetron Injection","Pantoprazole Injection","Ceftriaxone Injection",
+"Amikacin Injection","Metronidazole Infusion","Vitamin B Complex Injection","Dexamethasone Injection","Hydrocortisone Injection",
+"Lignocaine Injection","Adrenaline Injection","Atropine Injection","Magnesium Sulphate Injection","Calcium Gluconate Injection",
+"Insulin Regular","Insulin NPH","Insulin Glargine","Heparin Injection","Enoxaparin Injection",
+"Chlorpheniramine Injection","Pheniramine Injection","Furosemide Injection","Tranexamic Acid Injection","Vitamin K Injection",
+"Eye Lubricant Drops","Moxifloxacin Eye Drops","Ciprofloxacin Eye Drops","Timolol Eye Drops","Carboxymethylcellulose Drops",
+"Ofloxacin Ear Drops","Wax Softening Ear Drops","Artificial Tears","Sodium Hyaluronate Drops","Eye Antibiotic Ointment",
+"Cough Syrup","Expectorant Syrup","Paracetamol Syrup","Ibuprofen Suspension","Cetirizine Syrup",
+"Amoxicillin Suspension","Cefixime Suspension","Azithromycin Suspension","Lactulose Syrup","Antacid Suspension",
+"ORS Liquid","Iron Syrup","Multivitamin Syrup","Calcium Syrup","Vitamin D Drops",
+"Zinc Syrup","Salbutamol Syrup","Ambroxol Syrup","Digestive Enzyme Syrup","Antacid Gel",
+"Paracetamol Suppository","Glycerin Suppository","Lactulose Sachet","Psyllium Husk","Bisacodyl Tablets",
+"Senna Tablets","Loperamide 2mg","Dicyclomine 10mg","Hyoscine Butylbromide","Mebeverine 135mg",
+"Pregabalin 75mg","Gabapentin 300mg","Amitriptyline 10mg","Fluoxetine 20mg","Sertraline 50mg",
+"Hydroxyzine 10mg","Melatonin 3mg","Calcium + Vitamin D","B-Complex Forte","Folic Acid 1mg"
+];
+
+let medicines = JSON.parse(localStorage.getItem("hospitalMedicines") || "null");
+
+if(!medicines){
+ medicines = medicineNames.map((name,i)=>{
+  let month=i%12;
+  let year=2025+Math.floor(i/48);
+  let mfg=new Date(year,month,1);
+  let expiry=new Date(year+2,month,1);
+  const date=d=>d.toISOString().slice(0,10);
+  let rate=20+(i*17)%480;
+  return {
+   id:i+1,
+   name,
+   company:"Demo Pharma "+(i%10+1),
+   batch:"DEMO"+String(i+1).padStart(4,"0"),
+   mfg:date(mfg),
+   expiry:date(expiry),
+   purchase:rate,
+   selling:Math.round(rate*1.2),
+   stock:10+(i*7)%100
+  };
+ });
+ saveMedicines();
+}
+
+function saveMedicines(){
+ localStorage.setItem("hospitalMedicines",JSON.stringify(medicines));
+}
+
+function medicineStatus(m){
+ const today=new Date();
+ today.setHours(0,0,0,0);
+ const exp=new Date(m.expiry+"T00:00:00");
+ const days=Math.ceil((exp-today)/86400000);
+ if(days<0)return "EXPIRED";
+ if(days<=90)return "EXPIRING SOON";
+ if(m.stock<=10)return "LOW STOCK";
+ return "IN STOCK";
+}
+
+function renderMedicines(){
+ const q=(document.getElementById("medicineSearch")?.value||"").toLowerCase();
+ let expired=0,soon=0,low=0;
+ let rows="";
+ medicines.forEach(m=>{
+  let status=medicineStatus(m);
+  if(status==="EXPIRED")expired++;
+  if(status==="EXPIRING SOON")soon++;
+  if(status==="LOW STOCK")low++;
+  if(![m.name,m.company,m.batch].join(" ").toLowerCase().includes(q))return;
+  let color=status==="EXPIRED"?"red":status==="IN STOCK"?"green":"#ad7200";
+  rows+=`<tr>
+  <td>${escapeMedicine(m.name)}</td>
+  <td>${escapeMedicine(m.company)}</td>
+  <td>${escapeMedicine(m.batch)}</td>
+  <td>${m.mfg}</td>
+  <td>${m.expiry}</td>
+  <td>₹${Number(m.purchase).toFixed(2)}</td>
+  <td>₹${Number(m.selling).toFixed(2)}</td>
+  <td>${m.stock}</td>
+  <td style="color:${color};font-weight:bold">${status}</td>
+  <td><button class="btn" onclick="editMedicine(${m.id})">Edit</button>
+  <button class="btn secondary" onclick="deleteMedicine(${m.id})">Delete</button></td>
+  </tr>`;
+ });
+ document.getElementById("medicineRows").innerHTML=rows||"<tr><td colspan='10'>No medicines found</td></tr>";
+ document.getElementById("medicineTotal").textContent=medicines.length;
+ document.getElementById("medicineLow").textContent=low;
+ document.getElementById("medicineExpired").textContent=expired;
+ document.getElementById("medicineSoon").textContent=soon;
+}
+
+function escapeMedicine(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function saveMedicine(e){
+ e.preventDefault();
+ const id=document.getElementById("mEditId").value;
+ const m={
+  id:id?Number(id):Date.now(),
+  name:document.getElementById("mName").value,
+  company:document.getElementById("mCompany").value,
+  batch:document.getElementById("mBatch").value,
+  mfg:document.getElementById("mMfg").value,
+  expiry:document.getElementById("mExpiry").value,
+  purchase:Number(document.getElementById("mPurchase").value),
+  selling:Number(document.getElementById("mSelling").value),
+  stock:Number(document.getElementById("mStock").value)
+ };
+ if(m.expiry<m.mfg){alert("Expiry date cannot be before manufacturing date.");return;}
+ if(m.selling<m.purchase){alert("Selling rate is below purchase rate. Please confirm.");}
+ if(id){
+  medicines=medicines.map(x=>x.id===m.id?m:x);
+ }else medicines.push(m);
+ saveMedicines();
+ renderMedicines();
+ clearMedicineForm();
+ alert("Medicine saved successfully in this browser.");
+}
+
+function editMedicine(id){
+ let m=medicines.find(x=>x.id===id);
+ if(!m)return;
+ document.getElementById("mEditId").value=m.id;
+ document.getElementById("mName").value=m.name;
+ document.getElementById("mCompany").value=m.company;
+ document.getElementById("mBatch").value=m.batch;
+ document.getElementById("mMfg").value=m.mfg;
+ document.getElementById("mExpiry").value=m.expiry;
+ document.getElementById("mPurchase").value=m.purchase;
+ document.getElementById("mSelling").value=m.selling;
+ document.getElementById("mStock").value=m.stock;
+ document.getElementById("adminPanel").style.display="block";
+ document.getElementById("adminPanel").scrollIntoView({behavior:"smooth"});
+ document.getElementById("mName").scrollIntoView({behavior:"smooth"});
+}
+
+function deleteMedicine(id){
+ if(!confirm("Delete this medicine from demo inventory?"))return;
+ medicines=medicines.filter(m=>m.id!==id);
+ saveMedicines();
+ renderMedicines();
+}
+
+function clearMedicineForm(){
+ document.getElementById("mEditId").value="";
+ ["mName","mCompany","mBatch","mMfg","mExpiry","mPurchase","mSelling","mStock"].forEach(id=>document.getElementById(id).value="");
+}
+
+renderMedicines();
+
 loadData();render();
 </script>
 </body>
