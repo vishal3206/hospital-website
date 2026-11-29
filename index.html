@@ -50,7 +50,13 @@ label{font-size:13px;font-weight:bold}
 .adminbox form{background:white;padding:20px;border-radius:12px;margin:15px 0}
 .adminbox h3{color:var(--dark)}
 .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
-.gallery img{width:100%;height:160px;object-fit:cover;border-radius:10px}
+.gallery img{
+  width:100%;
+  height:220px;
+  object-fit:contain;
+  background:#fff;
+  border-radius:10px;
+}
 footer{background:var(--dark);color:white;padding:35px 7%;text-align:center}
 footer a{color:white}
 #adminPanel{display:none}
