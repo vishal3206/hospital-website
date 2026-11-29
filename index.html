@@ -180,12 +180,23 @@ hr{border:0;border-top:1px solid #e4ebef;margin:20px 0}
 <p>View medicine names and selling prices</p>
 </div>
 <div class="notice">DEMO DATA ONLY: Medicine names and prices are illustrative. Please confirm current prices with the hospital pharmacy.</div>
-<input id="customerMedicineSearch" placeholder="Search medicine name..." oninput="renderMedicines()">
+<button class="btn" id="medicineViewButton" onclick="toggleMedicinePrices()">
+View Medicine Price List
+</button>
+
+<div id="publicMedicineContent" style="display:none;margin-top:15px">
+<input id="customerMedicineSearch"
+placeholder="Search medicine name..."
+oninput="renderMedicines()">
+
 <div class="tablewrap" style="margin-top:12px">
 <table>
-<thead><tr><th>Medicine Name</th><th>Selling Rate</th></tr></thead>
+<thead>
+<tr><th>Medicine Name</th><th>Selling Rate</th></tr>
+</thead>
 <tbody id="publicMedicineRows"></tbody>
 </table>
+</div>
 </div>
 </section>
 
