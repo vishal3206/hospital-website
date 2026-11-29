@@ -572,7 +572,7 @@ function downloadRates(){window.print()}
 function makeQR(){
 let box=el("qr");box.innerHTML="";
 if(typeof QRCode==="undefined"){box.textContent="QR library unavailable. Please connect to the internet and refresh.";return}
-new QRCode(box,{text:location.href.split("#")[0],width:180,height:180});
+new QRCode(box,{text:location.href.split("#")[0],width:220,height:220});
 }
 function resetDemo(){if(confirm("Reset all local demo changes?")){localStorage.removeItem("carepointDemo");location.reload()}}
 
