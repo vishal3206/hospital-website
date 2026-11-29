@@ -57,6 +57,9 @@ footer a{color:white}
 #qr{display:flex;justify-content:center;padding:20px;background:white}
 .small{font-size:12px;color:#758493}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
+#adminPanel .tablewrap{max-width:100%}
+#adminPanel table{min-width:1050px}
+#medicines table{min-width:320px}
 hr{border:0;border-top:1px solid #e4ebef;margin:20px 0}
 @media(max-width:700px){
  header{position:relative}
@@ -144,6 +147,21 @@ hr{border:0;border-top:1px solid #e4ebef;margin:20px 0}
 <button class="btn secondary" onclick="window.print()">Print / Save as PDF</button>
 </section>
 
+ <section id="medicines">
+<div class="heading">
+<h2>💊 Pharmacy & Medicine Price List</h2>
+<p>View medicine names and selling prices</p>
+</div>
+<div class="notice">DEMO DATA ONLY: Medicine names and prices are illustrative. Please confirm current prices with the hospital pharmacy.</div>
+<input id="customerMedicineSearch" placeholder="Search medicine name..." oninput="renderMedicines()">
+<div class="tablewrap" style="margin-top:12px">
+<table>
+<thead><tr><th>Medicine Name</th><th>Selling Rate</th></tr></thead>
+<tbody id="publicMedicineRows"></tbody>
+</table>
+</div>
+</section>
+
 <section id="beds">
 <div class="heading"><h2>Bed Availability & Facilities</h2><p>Sample capacity dashboard</p></div>
 <div class="notice">Demo availability only. This is not a live hospital bed booking system.</div>
@@ -180,45 +198,7 @@ hr{border:0;border-top:1px solid #e4ebef;margin:20px 0}
 </div>
 </section>
 
- <section id="medicines">
-<div class="heading">
-<h2>💊 Pharmacy & Medicine Inventory</h2>
-<p>Hospital Medicine Stock – Demo Information</p>
-</div>
-
-<div class="notice">
-DEMO DATA ONLY: All medicines, batch numbers, dates and prices are illustrative.
-</div>
-
-<input id="medicineSearch" placeholder="Search medicine name, batch or company..." oninput="renderMedicines()">
-
-<div class="cards">
-<div class="card"><h3>Total Medicines</h3><h2 id="medicineTotal">150</h2></div>
-<div class="card"><h3>Low Stock</h3><h2 id="medicineLow">0</h2></div>
-<div class="card"><h3>Expired</h3><h2 id="medicineExpired">0</h2></div>
-<div class="card"><h3>Expiring Soon</h3><h2 id="medicineSoon">0</h2></div>
-</div>
-
-<div class="tablewrap" style="margin-top:20px">
-<table>
-<thead>
-<tr>
-<th>Medicine Name</th>
-<th>Company</th>
-<th>Batch No.</th>
-<th>Mfg. Date</th>
-<th>Expiry Date</th>
-<th>Purchase Rate</th>
-<th>Selling Rate</th>
-<th>Stock</th>
-<th>Status</th>
-<th>Admin Actions</th> 
-</tr>
-</thead>
-<tbody id="medicineRows"></tbody>
-</table>
-</div>
-</section>
+ 
 <section id="contact">
 <div class="heading"><h2>Contact & Location</h2><p>Get in touch with our sample hospital</p></div>
 <div class="card">
@@ -233,7 +213,7 @@ DEMO DATA ONLY: All medicines, batch numbers, dates and prices are illustrative.
 <section class="admin" id="adminPanel">
 <div class="adminbox">
 <div class="heading"><span class="demo">LOCAL DEMO ADMIN</span><h2>Hospital Admin Panel</h2><p>Customize the sample website on this browser</p></div>
-<div class="notice">This demonstration panel saves changes only in this browser using local storage. It is not a secure online login or shared database. Do not enter real patient or confidential information.</div>
+<div class="notice">DEMO ADMIN ONLY: Current demo access is not secure authentication. Changes are saved only in this browser using local storage and are not shared with other devices. Do not enter real patient or confidential information. A secure mobile-number login with OTP recovery requires a backend setup.</div>
 <form onsubmit="saveHospital(event)">
 <h3>Hospital Profile & Design</h3>
 <label>Hospital Name</label><input id="aName" value="CarePoint">
@@ -305,6 +285,24 @@ DEMO DATA ONLY: All medicines, batch numbers, dates and prices are illustrative.
 <label>Select Image</label><input id="gPhoto" type="file" accept="image/*" required>
 <button class="btn">Upload Photo</button>
 </form>
+
+<div class="card" style="margin:15px 0">
+<h3>Medicine Inventory Dashboard (Admin Only)</h3>
+<div class="cards">
+<div class="card"><h3>Total Medicines</h3><h2 id="medicineTotal">160</h2></div>
+<div class="card"><h3>Low Stock</h3><h2 id="medicineLow">0</h2></div>
+<div class="card"><h3>Expired</h3><h2 id="medicineExpired">0</h2></div>
+<div class="card"><h3>Expiring Soon</h3><h2 id="medicineSoon">0</h2></div>
+</div>
+<label>Search inventory (name, batch or company)</label>
+<input id="medicineSearch" placeholder="Search medicine name, batch or company..." oninput="renderMedicines()">
+<div class="tablewrap" style="margin-top:12px">
+<table>
+<thead><tr><th>Medicine Name</th><th>Company</th><th>Batch No.</th><th>Mfg. Date</th><th>Expiry Date</th><th>Purchase Rate</th><th>Selling Rate</th><th>Stock</th><th>Status</th><th>Admin Actions</th></tr></thead>
+<tbody id="medicineRows"></tbody>
+</table>
+</div>
+</div>
 
 <form onsubmit="saveMedicine(event)">
 <h3>💊 Medicine Inventory Management</h3>
@@ -550,35 +548,45 @@ function medicineStatus(m){
 }
 
 function renderMedicines(){
- const q=(document.getElementById("medicineSearch")?.value||"").toLowerCase();
+ const customerQ=(document.getElementById("customerMedicineSearch")?.value||"").toLowerCase();
+ const adminQ=(document.getElementById("medicineSearch")?.value||"").toLowerCase();
  let expired=0,soon=0,low=0;
- let rows="";
+ let publicRows="",adminRows="";
  medicines.forEach(m=>{
   let status=medicineStatus(m);
   if(status==="EXPIRED")expired++;
   if(status==="EXPIRING SOON")soon++;
   if(status==="LOW STOCK")low++;
-  if(![m.name,m.company,m.batch].join(" ").toLowerCase().includes(q))return;
-  let color=status==="EXPIRED"?"red":status==="IN STOCK"?"green":"#ad7200";
-  rows+=`<tr>
-  <td>${escapeMedicine(m.name)}</td>
-  <td>${escapeMedicine(m.company)}</td>
-  <td>${escapeMedicine(m.batch)}</td>
-  <td>${m.mfg}</td>
-  <td>${m.expiry}</td>
-  <td>₹${Number(m.purchase).toFixed(2)}</td>
-  <td>₹${Number(m.selling).toFixed(2)}</td>
-  <td>${m.stock}</td>
-  <td style="color:${color};font-weight:bold">${status}</td>
-  <td><button class="btn" onclick="editMedicine(${m.id})">Edit</button>
-  <button class="btn secondary" onclick="deleteMedicine(${m.id})">Delete</button></td>
-  </tr>`;
+
+  // Customer view: only medicine name and selling price are public.
+  if(m.name.toLowerCase().includes(customerQ)){
+   publicRows+=`<tr><td>${escapeMedicine(m.name)}</td><td>₹${Number(m.selling).toFixed(2)}</td></tr>`;
+  }
+
+  // Full stock, cost and control details are rendered only inside the Admin Panel.
+  if([m.name,m.company,m.batch].join(" ").toLowerCase().includes(adminQ)){
+   let color=status==="EXPIRED"?"red":status==="IN STOCK"?"green":"#ad7200";
+   adminRows+=`<tr>
+    <td>${escapeMedicine(m.name)}</td>
+    <td>${escapeMedicine(m.company)}</td>
+    <td>${escapeMedicine(m.batch)}</td>
+    <td>${escapeMedicine(m.mfg)}</td>
+    <td>${escapeMedicine(m.expiry)}</td>
+    <td>₹${Number(m.purchase).toFixed(2)}</td>
+    <td>₹${Number(m.selling).toFixed(2)}</td>
+    <td>${Number(m.stock)}</td>
+    <td style="color:${color};font-weight:bold">${status}</td>
+    <td><button class="btn" onclick="editMedicine(${Number(m.id)})">Edit</button>
+    <button class="btn secondary" onclick="deleteMedicine(${Number(m.id)})">Delete</button></td>
+   </tr>`;
+  }
  });
- document.getElementById("medicineRows").innerHTML=rows||"<tr><td colspan='10'>No medicines found</td></tr>";
- document.getElementById("medicineTotal").textContent=medicines.length;
- document.getElementById("medicineLow").textContent=low;
- document.getElementById("medicineExpired").textContent=expired;
- document.getElementById("medicineSoon").textContent=soon;
+ const pub= document.getElementById("publicMedicineRows");
+ if(pub)pub.innerHTML=publicRows||"<tr><td colspan='2'>No medicines found</td></tr>";
+ const admin= document.getElementById("medicineRows");
+ if(admin)admin.innerHTML=adminRows||"<tr><td colspan='10'>No medicines found</td></tr>";
+ const set=(id,value)=>{const node=document.getElementById(id);if(node)node.textContent=value;};
+ set("medicineTotal",medicines.length);set("medicineLow",low);set("medicineExpired",expired);set("medicineSoon",soon);
 }
 
 function escapeMedicine(s){
