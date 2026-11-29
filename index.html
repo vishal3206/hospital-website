@@ -385,7 +385,9 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const fbAuth = firebase.auth();
 const fbDb = firebase.firestore();
-const cloudDoc = fbDb.collection("hospitalWebsite").doc("main");
+const publicDoc = fbDb.collection("hospitalWebsite").doc("public");
+const privateDoc = fbDb.collection("hospitalWebsite").doc("private");
+const legacyDoc = fbDb.collection("hospitalWebsite").doc("main");
 const ADMIN_ID = "9027657721";
 const ADMIN_EMAIL = "ayurhomo@gmail.com";
 </script>
@@ -436,7 +438,7 @@ try{data=JSON.parse(localStorage.getItem("carepointDemo"))||structuredClone(orig
 }
 function saveData(){
  localStorage.setItem("carepointDemo",JSON.stringify(data));
- if(fbAuth.currentUser) cloudDoc.set({hospitalData:data,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}).catch(e=>alert("Cloud save failed: "+e.message));
+ if(fbAuth.currentUser) publicDoc.set({hospitalData:data,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}).catch(e=>alert("Cloud save failed: "+e.message));
 }
 function el(id){return document.getElementById(id)}
 function safe(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -497,8 +499,20 @@ el("adminLoginForm").addEventListener("submit",async function(e){
  }catch(err){el("loginMessage").textContent="Login failed. Check Admin ID and password.";}
 });
 async function loadCloudData(){
- const snap=await cloudDoc.get();
- if(snap.exists){const cloud=snap.data();if(cloud.hospitalData)data=cloud.hospitalData;if(Array.isArray(cloud.medicines))medicines=cloud.medicines;saveDataLocalOnly();saveMedicinesLocalOnly();}
+ // Public document contains hospital details and only medicine name/selling price.
+ // Private document contains the complete inventory and is read only after admin login.
+ const results=await Promise.all([publicDoc.get(),privateDoc.get(),legacyDoc.get()]);
+ const pub=results[0].exists?results[0].data():{};
+ const priv=results[1].exists?results[1].data():{};
+ const legacy=results[2].exists?results[2].data():{};
+ if(pub.hospitalData)data=pub.hospitalData;
+ else if(legacy.hospitalData)data=legacy.hospitalData;
+ if(Array.isArray(priv.medicines))medicines=priv.medicines;
+ else if(Array.isArray(legacy.medicines))medicines=legacy.medicines;
+ saveDataLocalOnly();saveMedicinesLocalOnly();
+ // Migrate the old combined document safely into split public/private documents.
+ await publicDoc.set({hospitalData:data,medicines:medicines.map(m=>({name:String(m.name||""),selling:Number(m.selling)||0})),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+ await privateDoc.set({medicines:medicines,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
 }
 function saveDataLocalOnly(){localStorage.setItem("carepointDemo",JSON.stringify(data));}
 function saveMedicinesLocalOnly(){localStorage.setItem("hospitalMedicines",JSON.stringify(medicines));}
@@ -507,8 +521,9 @@ fbAuth.onAuthStateChanged(async user=>{
  if(user){try{await loadCloudData();render();renderMedicines();}catch(e){console.error("Cloud data load failed",e);}}
  else{el("adminPanel").style.display="none";}
 });
-// Public visitors can read the hospital's published website information and medicine prices.
-cloudDoc.get().then(snap=>{if(snap.exists){const cloud=snap.data();if(cloud.hospitalData)data=cloud.hospitalData;if(Array.isArray(cloud.medicines))medicines=cloud.medicines;saveDataLocalOnly();saveMedicinesLocalOnly();render();renderMedicines();}}).catch(err=>console.warn("Public cloud data is not available yet",err));
+// Public visitors can read only the published hospital details and sanitized medicine prices.
+let publicMedicines=[];
+publicDoc.get().then(snap=>{if(snap.exists){const cloud=snap.data();if(cloud.hospitalData)data=cloud.hospitalData;if(Array.isArray(cloud.medicines))publicMedicines=cloud.medicines;saveDataLocalOnly();render();renderMedicines();}}).catch(err=>console.warn("Public cloud data is not available yet",err));
 function fillAdmin(){
 let p=data.profile;
 el("aName").value=p.name;el("aTagline").value=p.tagline;el("aAbout").value=p.about;
@@ -617,7 +632,13 @@ if(!medicines){
 
 function saveMedicines(){
  localStorage.setItem("hospitalMedicines",JSON.stringify(medicines));
- if(fbAuth.currentUser) cloudDoc.set({medicines:medicines,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}).catch(e=>alert("Medicine cloud save failed: "+e.message));
+ if(fbAuth.currentUser){
+  const safeList=medicines.map(m=>({name:String(m.name||""),selling:Number(m.selling)||0}));
+  Promise.all([
+   privateDoc.set({medicines:medicines,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}),
+   publicDoc.set({medicines:safeList,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})
+  ]).then(()=>{publicMedicines=safeList;renderMedicines();}).catch(e=>alert("Medicine cloud save failed: "+e.message));
+ }
 }
 
 function medicineStatus(m){
@@ -655,16 +676,16 @@ function renderMedicines(){
  const adminQ=(document.getElementById("medicineSearch")?.value||"").toLowerCase();
  let expired=0,soon=0,low=0;
  let publicRows="",adminRows="";
+ publicMedicines.forEach(m=>{
+  if(String(m.name||"").toLowerCase().includes(customerQ)){
+   publicRows+=`<tr><td>${escapeMedicine(m.name)}</td><td>₹${Number(m.selling).toFixed(2)}</td></tr>`;
+  }
+ });
  medicines.forEach(m=>{
   let status=medicineStatus(m);
   if(status==="EXPIRED")expired++;
   if(status==="EXPIRING SOON")soon++;
   if(status==="LOW STOCK")low++;
-
-  // Customer view: only medicine name and selling price are public.
-  if(m.name.toLowerCase().includes(customerQ)){
-   publicRows+=`<tr><td>${escapeMedicine(m.name)}</td><td>₹${Number(m.selling).toFixed(2)}</td></tr>`;
-  }
 
   // Full stock, cost and control details are rendered only inside the Admin Panel.
   if([m.name,m.company,m.batch].join(" ").toLowerCase().includes(adminQ)){
