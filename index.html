@@ -95,6 +95,19 @@ hr{border:0;border-top:1px solid #e4ebef;margin:20px 0}
 </nav>
 </header>
 
+<div id="adminLogin" style="display:none;position:fixed;inset:0;background:#102b3ddd;z-index:1000;align-items:center;justify-content:center;padding:18px">
+ <div style="background:white;max-width:420px;width:100%;padding:25px;border-radius:14px;box-shadow:0 10px 40px #0004">
+  <h2 style="color:#123b58;margin-top:0">Hospital Admin Login</h2>
+  <form id="adminLoginForm">
+   <label>Admin ID</label><input id="loginAdminId" inputmode="numeric" autocomplete="username" required placeholder="Enter Admin ID">
+   <label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Enter password">
+   <button class="btn" type="submit">Login</button>
+   <button class="btn secondary" type="button" onclick="forgotAdminPassword()">Forgot Password?</button>
+   <button class="btn outline" type="button" onclick="closeAdminLogin()">Cancel</button>
+   <p id="loginMessage" class="small" role="status"></p>
+  </form>
+ </div>
+</div>
 <main>
 <div class="hero" id="home">
 <div>
@@ -212,8 +225,8 @@ hr{border:0;border-top:1px solid #e4ebef;margin:20px 0}
 
 <section class="admin" id="adminPanel">
 <div class="adminbox">
-<div class="heading"><span class="demo">LOCAL DEMO ADMIN</span><h2>Hospital Admin Panel</h2><p>Customize the sample website on this browser</p></div>
-<div class="notice">DEMO ADMIN ONLY: Current demo access is not secure authentication. Changes are saved only in this browser using local storage and are not shared with other devices. Do not enter real patient or confidential information. A secure mobile-number login with OTP recovery requires a backend setup.</div>
+<div class="heading"><span class="demo">SECURE ADMIN AREA</span><h2>Hospital Admin Panel</h2><p>Changes sync through Firebase when online</p><button type="button" class="btn secondary" onclick="logoutAdmin()">Logout</button></div>
+<div class="notice">Admin access is protected by Firebase Email/Password Authentication. Website settings and medicine inventory are synced through Firestore. Do not store patient records or confidential medical information in this website.</div>
 <form onsubmit="saveHospital(event)">
 <h3>Hospital Profile & Design</h3>
 <label>Hospital Name</label><input id="aName" value="CarePoint">
@@ -352,10 +365,30 @@ hr{border:0;border-top:1px solid #e4ebef;margin:20px 0}
 </footer>
 
 <div class="no-print" style="position:fixed;bottom:14px;right:14px;z-index:8">
-<button class="btn secondary" onclick="adminAccess()">⚙ Admin Demo</button>
+<button class="btn secondary" onclick="adminAccess()">⚙ Admin Login</button>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCciH4inscwDocAGZibV42KMWt859FVAiI",
+  authDomain: "hospital-website-cbf43.firebaseapp.com",
+  projectId: "hospital-website-cbf43",
+  storageBucket: "hospital-website-cbf43.firebasestorage.app",
+  messagingSenderId: "334666579453",
+  appId: "1:334666579453:web:62df7b83b9bb78b86d6d94",
+  measurementId: "G-4FLR9JXM6E"
+};
+firebase.initializeApp(firebaseConfig);
+const fbAuth = firebase.auth();
+const fbDb = firebase.firestore();
+const cloudDoc = fbDb.collection("hospitalWebsite").doc("main");
+const ADMIN_ID = "9027657721";
+const ADMIN_EMAIL = "ayurhomno@gmail.com";
+</script>
 <script>
 const original={
 doctors:[
@@ -401,7 +434,10 @@ let data;
 function loadData(){
 try{data=JSON.parse(localStorage.getItem("carepointDemo"))||structuredClone(original)}catch(e){data=JSON.parse(JSON.stringify(original))}
 }
-function saveData(){localStorage.setItem("carepointDemo",JSON.stringify(data));}
+function saveData(){
+ localStorage.setItem("carepointDemo",JSON.stringify(data));
+ if(fbAuth.currentUser) cloudDoc.set({hospitalData:data,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}).catch(e=>alert("Cloud save failed: "+e.message));
+}
 function el(id){return document.getElementById(id)}
 function safe(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function render(){
@@ -430,11 +466,49 @@ el("mapLink").href="https://www.google.com/maps/search/?api=1&query="+encodeURIC
 makeQR();
 }
 function adminAccess(){
-if(el("adminPanel").style.display==="block"){el("adminPanel").style.display="none";return}
-let pass=prompt("Demo Admin Password: enter demo123");
-if(pass==="demo123"){el("adminPanel").style.display="block";el("adminPanel").scrollIntoView({behavior:"smooth"});fillAdmin()}
-else if(pass!==null)alert("Incorrect demo password.");
+ if(fbAuth.currentUser){showAdminPanel();return;}
+ el("adminLogin").style.display="flex";
+ el("loginMessage").textContent="";
+ el("loginAdminId").focus();
 }
+function closeAdminLogin(){el("adminLogin").style.display="none";el("adminLoginForm").reset();}
+function showAdminPanel(){
+ el("adminPanel").style.display="block";
+ el("adminPanel").scrollIntoView({behavior:"smooth"});
+ fillAdmin();
+}
+async function forgotAdminPassword(){
+ const entered=(el("loginAdminId").value||"").trim();
+ if(entered!==ADMIN_ID){el("loginMessage").textContent="Please enter the correct Admin ID first.";return;}
+ try{await fbAuth.sendPasswordResetEmail(ADMIN_EMAIL);el("loginMessage").textContent="Password reset link sent to the registered recovery email.";}
+ catch(err){el("loginMessage").textContent="Could not send reset email: "+err.message;}
+}
+el("adminLoginForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+ const id=el("loginAdminId").value.trim(), password=el("loginPassword").value;
+ if(id!==ADMIN_ID){el("loginMessage").textContent="Incorrect Admin ID.";return;}
+ el("loginMessage").textContent="Signing in...";
+ try{
+  await fbAuth.signInWithEmailAndPassword(ADMIN_EMAIL,password);
+  await loadCloudData();
+  closeAdminLogin();
+  showAdminPanel();
+  render();renderMedicines();
+ }catch(err){el("loginMessage").textContent="Login failed. Check Admin ID and password.";}
+});
+async function loadCloudData(){
+ const snap=await cloudDoc.get();
+ if(snap.exists){const cloud=snap.data();if(cloud.hospitalData)data=cloud.hospitalData;if(Array.isArray(cloud.medicines))medicines=cloud.medicines;saveDataLocalOnly();saveMedicinesLocalOnly();}
+}
+function saveDataLocalOnly(){localStorage.setItem("carepointDemo",JSON.stringify(data));}
+function saveMedicinesLocalOnly(){localStorage.setItem("hospitalMedicines",JSON.stringify(medicines));}
+function logoutAdmin(){fbAuth.signOut();el("adminPanel").style.display="none";alert("Admin logged out.");}
+fbAuth.onAuthStateChanged(async user=>{
+ if(user){try{await loadCloudData();render();renderMedicines();}catch(e){console.error("Cloud data load failed",e);}}
+ else{el("adminPanel").style.display="none";}
+});
+// Public visitors can read the hospital's published website information and medicine prices.
+cloudDoc.get().then(snap=>{if(snap.exists){const cloud=snap.data();if(cloud.hospitalData)data=cloud.hospitalData;if(Array.isArray(cloud.medicines))medicines=cloud.medicines;saveDataLocalOnly();saveMedicinesLocalOnly();render();renderMedicines();}}).catch(err=>console.warn("Public cloud data is not available yet",err));
 function fillAdmin(){
 let p=data.profile;
 el("aName").value=p.name;el("aTagline").value=p.tagline;el("aAbout").value=p.about;
@@ -543,6 +617,7 @@ if(!medicines){
 
 function saveMedicines(){
  localStorage.setItem("hospitalMedicines",JSON.stringify(medicines));
+ if(fbAuth.currentUser) cloudDoc.set({medicines:medicines,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}).catch(e=>alert("Medicine cloud save failed: "+e.message));
 }
 
 function medicineStatus(m){
