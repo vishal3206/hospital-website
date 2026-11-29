@@ -85,6 +85,7 @@ hr{border:0;border-top:1px solid #e4ebef;margin:20px 0}
 <a href="#doctors">Doctors</a>
 <a href="#staff">Staff</a>
 <a href="#rates">Rate List</a>
+<a href="#medicines">Medicines</a>
 <a href="#beds">Beds</a>
 <a href="#registration">Registration</a>
 <a href="#contact">Contact</a>
@@ -304,6 +305,40 @@ DEMO DATA ONLY: All medicines, batch numbers, dates and prices are illustrative.
 <label>Select Image</label><input id="gPhoto" type="file" accept="image/*" required>
 <button class="btn">Upload Photo</button>
 </form>
+
+<form onsubmit="saveMedicine(event)">
+<h3>💊 Medicine Inventory Management</h3>
+
+<label>Medicine Name</label>
+<input id="mName" required>
+
+<label>Company Name</label>
+<input id="mCompany" required>
+
+<label>Batch Number</label>
+<input id="mBatch" required>
+
+<label>Manufacturing Date</label>
+<input id="mMfg" type="date" required>
+
+<label>Expiry Date</label>
+<input id="mExpiry" type="date" required>
+
+<label>Purchase Rate (INR)</label>
+<input id="mPurchase" type="number" min="0" step="0.01" required>
+
+<label>Selling Rate (INR)</label>
+<input id="mSelling" type="number" min="0" step="0.01" required>
+
+<label>Available Stock</label>
+<input id="mStock" type="number" min="0" required>
+
+<input id="mEditId" type="hidden">
+
+<button class="btn">Save / Update Medicine</button>
+<button type="button" class="btn secondary" onclick="clearMedicineForm()">Clear Form</button>
+</form>
+ 
 <button class="btn secondary" onclick="resetDemo()">Reset Demo Data</button>
 </div>
 </section>
